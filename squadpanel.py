@@ -129,13 +129,14 @@ def main() -> int:
     signal.signal(signal.SIGTERM, _shutdown)
 
     scheme = "https" if (cfg.tls_cert and cfg.tls_key) else "http"
+    bound_port = server.server_address[1]
     display_host = "127.0.0.1" if cfg.host == "0.0.0.0" else cfg.host
-    print(f"SquadPanel Core v{__version__} started on {cfg.host}:{cfg.port}")
+    print(f"SquadPanel Core v{__version__} started on {cfg.host}:{bound_port}")
     if cfg.agent_only:
         print("  UI  root : DISABLED (--agent-only)")
     else:
-        print(f"  UI  root : {scheme}://{display_host}:{cfg.port}{cfg.ui_root}/")
-    print(f"  API root : {scheme}://{display_host}:{cfg.port}{cfg.api_root}/")
+        print(f"  UI  root : {scheme}://{display_host}:{bound_port}{cfg.ui_root}/")
+    print(f"  API root : {scheme}://{display_host}:{bound_port}{cfg.api_root}/")
     print(f"  Node     : {cfg.node_name}")
     print(f"  Plugins  : {len(loaded)} discovered ({sum(1 for p in loaded if p.enabled)} enabled)")
     if cfg.require_auth:

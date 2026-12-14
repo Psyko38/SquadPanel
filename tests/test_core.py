@@ -92,6 +92,7 @@ class TestSquadPanelCore(unittest.TestCase):
             plugins_dir=str(BASE_DIR / "plugins"),
             data_dir=str(data_dir),
             base_dir=BASE_DIR,
+            config_file=data_dir / "config.json",
         )
         telemetry = TelemetrySampler(interval=0.5)
         telemetry.start()
