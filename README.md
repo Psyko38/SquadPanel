@@ -15,13 +15,17 @@ Un seul processus écoute sur un seul port (par défaut `:8080`) et expose deux 
 
 Chaque serveur Linux fait tourner le même **SquadPanel Core**. Depuis l'interface `/ui/` de n'importe quel serveur, vous pouvez ajouter d'autres serveurs (URL + clé API Bearer) : le Core agrège en parallèle leurs `/api/snapshot` via `/api/cluster/overview` et proxifie les requêtes `/api/nodes/<id>/proxy/...` (y compris vers les plugins installés sur les serveurs distants).
 
-## Installation tout-en-un en 1 commande (natif Linux, sans Docker)
+## Installation tout-en-un en 1 commande (Core minimal, sans Docker)
 
-`install.sh` installe automatiquement les prérequis (`python3`, `git`, `curl`, `ca-certificates` via `apt` / `dnf` / `pacman` / `apk` / `zypper`), clone le dépôt public `Psyko38/SquadPanel`, configure le Store GitHub + la clé API et active le service `systemd` :
+`install.sh` installe automatiquement les prérequis (`python3`, `curl`, `tar`, `ca-certificates` via `apt` / `dnf` / `pacman` / `apk` / `zypper`) et déploie **uniquement SquadPanel Core (0 plugin préinstallé)** — tu installes ensuite tes plugins en 1 clic depuis **Plugins → Store** dans l'UI :
 
 ```bash
-# Installation complète en 1 ligne (aucun token requis)
+# Installation minimale Core seul (0 plugin par défaut, aucun token requis)
 curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | sudo bash
+
+# Optionnel : préinstaller une sélection de plugins ou tous les plugins
+curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | sudo bash -s -- --plugins "web-shell,file-explorer,metrics-alerts"
+curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | sudo bash -s -- --all-plugins
 
 # Installation utilisateur sans root (~/.local/share/squadpanel + systemd --user)
 curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | bash -s -- --user

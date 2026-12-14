@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
-# SquadPanel — All-in-one native Linux installer (32-bit & 64-bit, zero Docker, zero pip)
-# Auto-installs system prerequisites (python3, git, curl, ca-certificates),
-# clones/updates Psyko38/SquadPanel (public or private repo), configures SquadPanel,
-# and installs + starts the systemd service.
+# SquadPanel — Minimal all-in-one native Linux installer (32-bit & 64-bit, zero Docker, zero pip)
+# Installs ONLY SquadPanel Core by default (0 plugins preinstalled — add them 1-click from the UI Store).
+# Auto-installs system prerequisites (python3, curl, ca-certificates), fetches Psyko38/SquadPanel,
+# configures SquadPanel, and installs + starts the systemd service.
 #
 # Usage:
 #   bash install.sh [options]
 #
 # Options:
-#   --repo <owner/repo>        GitHub repository to clone (default: Psyko38/SquadPanel)
-#   --branch <branch>          Git branch (default: main)
-#   --github-token <pat>       GitHub PAT for private repo clone + Plugin Store (or env GITHUB_TOKEN)
-#   --ssh                      Clone using SSH (git@github.com:owner/repo.git)
-#   --from <path|url>          Install from a local folder or custom Git URL
+#   --repo <owner/repo>        GitHub repository (default: Psyko38/SquadPanel)
+#   --branch <branch>          Branch to install (default: main)
+#   --plugins <id1,id2,...>    Preinstall specific plugins (default: none — Core only)
+#   --all-plugins              Preinstall all plugins from the repository
+#   --github-token <pat>       Optional GitHub PAT (only for private forks/repos)
+#   --from <path|git-url>      Install from a local directory or custom Git URL
 #   --dir <path>               Install directory (default: /opt/squadpanel or ~/.local/share/squadpanel)
 #   --host <ip>                Bind address (default: 0.0.0.0)
 #   --port <port>              HTTP port for /ui and /api (default: 8080)
@@ -29,8 +30,9 @@ set -euo pipefail
 
 REPO_SLUG="Psyko38/SquadPanel"
 BRANCH="main"
+PREINSTALL_PLUGINS=""
+ALL_PLUGINS=0
 GITHUB_TOKEN="${GITHUB_TOKEN:-${SQUADPANEL_GITHUB_TOKEN:-}}"
-USE_SSH=0
 SOURCE=""
 INSTALL_DIR="/opt/squadpanel"
 DIR_EXPLICIT=0
@@ -50,8 +52,9 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --repo) REPO_SLUG="$2"; shift 2 ;;
     --branch) BRANCH="$2"; shift 2 ;;
+    --plugins) PREINSTALL_PLUGINS="$2"; shift 2 ;;
+    --all-plugins) ALL_PLUGINS=1; shift ;;
     --github-token) GITHUB_TOKEN="$2"; shift 2 ;;
-    --ssh) USE_SSH=1; shift ;;
     --from) SOURCE="$2"; shift 2 ;;
     --dir) INSTALL_DIR="$2"; DIR_EXPLICIT=1; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
@@ -66,10 +69,10 @@ while [[ $# -gt 0 ]]; do
     --skip-deps) SKIP_DEPS=1; shift ;;
     --no-service) NO_SERVICE=1; shift ;;
     -h|--help)
-      sed -n '2,28p' "$0"
+      sed -n '2,29p' "$0"
       exit 0
       ;;
-    *) echo "[SquadPanel] Unknown option: $1 (use --help)" >&2; exit 2 ;;
+    *) echo "[SquadPanel] Option inconnue : $1 (utilisez --help)" >&2; exit 2 ;;
   esac
 done
 
@@ -89,14 +92,17 @@ if [[ "$USER_MODE" -eq 1 && "$DIR_EXPLICIT" -eq 0 ]]; then
   INSTALL_DIR="$HOME/.local/share/squadpanel"
 fi
 
-# ---- 1. Install OS prerequisites automatically (python3, git, curl, ca-certificates) ----
+# ---- 1. Install minimal OS prerequisites automatically (python3, curl, tar, ca-certificates) ----
 install_dependencies() {
+  local need_git=0
+  [[ -n "$SOURCE" && "$SOURCE" =~ ^(https?://|git@) ]] && need_git=1
+
   local missing=()
   command -v python3 >/dev/null 2>&1 || missing+=(python3)
-  command -v git >/dev/null 2>&1 || missing+=(git)
   command -v curl >/dev/null 2>&1 || missing+=(curl)
+  command -v tar >/dev/null 2>&1 || missing+=(tar)
+  [[ "$need_git" -eq 1 ]] && ! command -v git >/dev/null 2>&1 && missing+=(git)
 
-  # Check python3 stdlib sqlite3 module (Debian/Ubuntu/Alpine sometimes split it)
   if command -v python3 >/dev/null 2>&1; then
     if ! python3 -c "import sqlite3, ssl, zipfile" >/dev/null 2>&1; then
       missing+=(python3-sqlite)
@@ -113,22 +119,25 @@ install_dependencies() {
     exit 1
   fi
 
+  local extra_git=""
+  [[ "$need_git" -eq 1 ]] && extra_git="git"
+
   if command -v apt-get >/dev/null 2>&1; then
     $SUDO apt-get update -qq
-    $SUDO apt-get install -y -qq python3 git curl ca-certificates
+    $SUDO apt-get install -y -qq python3 curl tar ca-certificates $extra_git
   elif command -v dnf >/dev/null 2>&1; then
-    $SUDO dnf install -y -q python3 git curl ca-certificates
+    $SUDO dnf install -y -q python3 curl tar ca-certificates $extra_git
   elif command -v yum >/dev/null 2>&1; then
-    $SUDO yum install -y -q python3 git curl ca-certificates
+    $SUDO yum install -y -q python3 curl tar ca-certificates $extra_git
   elif command -v pacman >/dev/null 2>&1; then
-    $SUDO pacman -Sy --noconfirm --needed python git curl ca-certificates
+    $SUDO pacman -Sy --noconfirm --needed python curl tar ca-certificates $extra_git
   elif command -v apk >/dev/null 2>&1; then
-    $SUDO apk add --no-cache python3 git curl ca-certificates py3-sqlite3 2>/dev/null || \
-      $SUDO apk add --no-cache python3 git curl ca-certificates
+    $SUDO apk add --no-cache python3 curl tar ca-certificates py3-sqlite3 $extra_git 2>/dev/null || \
+      $SUDO apk add --no-cache python3 curl tar ca-certificates $extra_git
   elif command -v zypper >/dev/null 2>&1; then
-    $SUDO zypper --non-interactive install python3 git curl ca-certificates
+    $SUDO zypper --non-interactive install python3 curl tar ca-certificates $extra_git
   else
-    echo "[SquadPanel] Gestionnaire de paquets non reconnu. Installez manuellement : python3 git curl" >&2
+    echo "[SquadPanel] Gestionnaire de paquets non reconnu. Installez manuellement : python3 curl tar" >&2
     exit 1
   fi
 }
@@ -144,91 +153,75 @@ fi
 
 PY_VER="$(python3 -c 'import sys, struct; bits = struct.calcsize("P") * 8; print(f"{sys.version_info.major}.{sys.version_info.minor} ({bits}-bit)")')"
 ARCH="$(uname -m)"
-echo "[SquadPanel] Linux $ARCH · Python $PY_VER -> $INSTALL_DIR"
+echo "[SquadPanel] Linux $ARCH · Python $PY_VER -> $INSTALL_DIR (installation minimale Core)"
 
-# ---- 2. Clone or update SquadPanel automatically ----
-ASKPASS_FILE=""
+# ---- 2. Fetch SquadPanel source into temp dir and copy ONLY Core (+ optional plugins) ----
+TMP_WORK="$(mktemp -d)"
 cleanup() {
-  if [[ -n "$ASKPASS_FILE" && -f "$ASKPASS_FILE" ]]; then
-    rm -f "$ASKPASS_FILE"
+  if [[ -n "$TMP_WORK" && -d "$TMP_WORK" ]]; then
+    rm -rf "$TMP_WORK"
   fi
 }
 trap cleanup EXIT
 
-run_git_with_token() {
-  local tok="$1"
-  shift
-  if [[ -n "$tok" ]]; then
-    ASKPASS_FILE="$(mktemp)"
-    chmod 700 "$ASKPASS_FILE"
-    cat >"$ASKPASS_FILE" <<'EOF'
-#!/usr/bin/env sh
-case "$1" in
-  *Username*) printf '%s\n' "x-access-token" ;;
-  *Password*) printf '%s\n' "$SP_GIT_TOKEN" ;;
-esac
-EOF
-    SP_GIT_TOKEN="$tok" GIT_ASKPASS="$ASKPASS_FILE" GIT_TERMINAL_PROMPT=0 git "$@"
-    rm -f "$ASKPASS_FILE"
-    ASKPASS_FILE=""
+SRC_ROOT=""
+if [[ -n "$SOURCE" && -d "$SOURCE" && -f "$SOURCE/squadpanel.py" ]]; then
+  SRC_ROOT="$(realpath "$SOURCE")"
+  echo "[SquadPanel] Source locale : $SRC_ROOT"
+elif [[ -n "$SOURCE" && "$SOURCE" =~ ^(https?://|git@) ]]; then
+  echo "[SquadPanel] Clonage depuis $SOURCE ($BRANCH)…"
+  git clone --depth 1 --branch "$BRANCH" "$SOURCE" "$TMP_WORK/src"
+  SRC_ROOT="$TMP_WORK/src"
+else
+  ARCHIVE_FILE="$TMP_WORK/squadpanel.tar.gz"
+  if [[ -n "$GITHUB_TOKEN" ]]; then
+    DL_URL="https://api.github.com/repos/${REPO_SLUG}/tarball/${BRANCH}"
+    echo "[SquadPanel] Téléchargement de ${REPO_SLUG} (${BRANCH})…"
+    curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" "$DL_URL" -o "$ARCHIVE_FILE"
   else
-    GIT_TERMINAL_PROMPT=0 git "$@"
+    DL_URL="https://github.com/${REPO_SLUG}/archive/refs/heads/${BRANCH}.tar.gz"
+    echo "[SquadPanel] Téléchargement de ${REPO_SLUG} (${BRANCH})…"
+    curl -fsSL "$DL_URL" -o "$ARCHIVE_FILE"
   fi
-}
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-# Auto-detect gh CLI token only if user passed a custom non-default repo or SSH isn't used
-if [[ -z "$GITHUB_TOKEN" && "$USE_SSH" -eq 0 && "$REPO_SLUG" != "Psyko38/SquadPanel" ]] && command -v gh >/dev/null 2>&1; then
-  GH_TOK="$(gh auth token 2>/dev/null || true)"
-  [[ -n "$GH_TOK" ]] && GITHUB_TOKEN="$GH_TOK"
+  mkdir -p "$TMP_WORK/extracted"
+  tar -xzf "$ARCHIVE_FILE" -C "$TMP_WORK/extracted" --strip-components=1
+  SRC_ROOT="$TMP_WORK/extracted"
 fi
 
-if [[ -n "$SOURCE" && -d "$SOURCE" && -f "$SOURCE/squadpanel.py" ]]; then
-  echo "[SquadPanel] Copie depuis le dossier local : $SOURCE"
-  mkdir -p "$INSTALL_DIR"
-  if [[ "$(realpath "$SOURCE")" != "$(realpath "$INSTALL_DIR")" ]]; then
-    cp -a "$SOURCE/squadpanel.py" "$SOURCE/core" "$SOURCE/web" "$SOURCE/plugins" "$INSTALL_DIR/"
-    [[ -d "$SOURCE/store" ]] && cp -a "$SOURCE/store" "$INSTALL_DIR/"
-    [[ -d "$SOURCE/deploy" ]] && cp -a "$SOURCE/deploy" "$INSTALL_DIR/"
-    [[ -f "$SOURCE/uninstall.sh" ]] && cp -a "$SOURCE/uninstall.sh" "$INSTALL_DIR/"
-  fi
-else
-  if [[ -n "$SOURCE" ]]; then
-    CLONE_URL="$SOURCE"
-  elif [[ "$USE_SSH" -eq 1 ]]; then
-    CLONE_URL="git@github.com:${REPO_SLUG}.git"
-  else
-    CLONE_URL="https://github.com/${REPO_SLUG}.git"
-  fi
+if [[ ! -f "$SRC_ROOT/squadpanel.py" ]]; then
+  echo "[SquadPanel] Erreur : archive invalide (squadpanel.py introuvable)." >&2
+  exit 1
+fi
 
-  if [[ -d "$INSTALL_DIR/.git" ]]; then
-    echo "[SquadPanel] Mise à jour du dépôt existant ($BRANCH)…"
-    run_git_with_token "$GITHUB_TOKEN" -C "$INSTALL_DIR" fetch --depth 1 origin "$BRANCH"
-    git -C "$INSTALL_DIR" checkout -q "$BRANCH" 2>/dev/null || true
-    git -C "$INSTALL_DIR" pull --ff-only origin "$BRANCH" 2>/dev/null || true
-  else
-    mkdir -p "$(dirname "$INSTALL_DIR")"
-    echo "[SquadPanel] Clonage de $CLONE_URL ($BRANCH)…"
-    if ! run_git_with_token "$GITHUB_TOKEN" clone --depth 1 --branch "$BRANCH" "$CLONE_URL" "$INSTALL_DIR"; then
-      # If cloning a private repo without token on an interactive terminal, prompt cleanly
-      if [[ -z "$GITHUB_TOKEN" && "$USE_SSH" -eq 0 && -t 0 ]]; then
-        echo ""
-        echo "[SquadPanel] Le dépôt $REPO_SLUG semble privé."
-        printf "Entrez un GitHub Personal Access Token (portée 'repo') : "
-        read -rs GITHUB_TOKEN
-        echo ""
-        if [[ -z "$GITHUB_TOKEN" ]]; then
-          echo "[SquadPanel] Abandon : aucun token fourni." >&2
-          exit 1
-        fi
-        rm -rf "$INSTALL_DIR"
-        run_git_with_token "$GITHUB_TOKEN" clone --depth 1 --branch "$BRANCH" "$CLONE_URL" "$INSTALL_DIR"
+mkdir -p "$INSTALL_DIR/plugins" "$INSTALL_DIR/data"
+
+# Copy ONLY Core runtime files (never overwrite existing user plugins/ or config.json/data/)
+if [[ "$SRC_ROOT" != "$(realpath "$INSTALL_DIR")" ]]; then
+  rm -rf "$INSTALL_DIR/core" "$INSTALL_DIR/web" "$INSTALL_DIR/store" "$INSTALL_DIR/deploy"
+  cp -a "$SRC_ROOT/squadpanel.py" "$SRC_ROOT/core" "$SRC_ROOT/web" "$INSTALL_DIR/"
+  [[ -d "$SRC_ROOT/store" ]] && cp -a "$SRC_ROOT/store" "$INSTALL_DIR/"
+  [[ -d "$SRC_ROOT/deploy" ]] && cp -a "$SRC_ROOT/deploy" "$INSTALL_DIR/"
+  [[ -f "$SRC_ROOT/uninstall.sh" ]] && cp -a "$SRC_ROOT/uninstall.sh" "$INSTALL_DIR/"
+  chmod +x "$INSTALL_DIR/squadpanel.py"
+  [[ -f "$INSTALL_DIR/uninstall.sh" ]] && chmod +x "$INSTALL_DIR/uninstall.sh"
+
+  # Optional plugin preinstallation (0 plugins by default!)
+  if [[ "$ALL_PLUGINS" -eq 1 && -d "$SRC_ROOT/plugins" ]]; then
+    echo "[SquadPanel] Préinstallation de tous les plugins (--all-plugins)…"
+    cp -a "$SRC_ROOT/plugins/." "$INSTALL_DIR/plugins/"
+  elif [[ -n "$PREINSTALL_PLUGINS" && -d "$SRC_ROOT/plugins" ]]; then
+    IFS=',' read -r -a REQ_PLUGINS <<<"$PREINSTALL_PLUGINS"
+    for pid in "${REQ_PLUGINS[@]}"; do
+      pid="$(echo "$pid" | xargs)"
+      [[ -z "$pid" ]] && continue
+      if [[ -d "$SRC_ROOT/plugins/$pid" ]]; then
+        rm -rf "$INSTALL_DIR/plugins/$pid"
+        cp -a "$SRC_ROOT/plugins/$pid" "$INSTALL_DIR/plugins/$pid"
+        echo "[SquadPanel] Plugin préinstallé : $pid"
       else
-        echo "[SquadPanel] Échec du clonage. Pour un dépôt privé, passez --github-token <PAT> ou --ssh." >&2
-        exit 1
+        echo "[SquadPanel] Attention : plugin inconnu ignoré : $pid" >&2
       fi
-    fi
+    done
   fi
 fi
 
@@ -350,18 +343,19 @@ elif [[ "$NO_SERVICE" -eq 0 ]]; then
 fi
 
 API_KEY="$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['api_key'])" "$INSTALL_DIR/config.json")"
+PLUGIN_COUNT="$(find "$INSTALL_DIR/plugins" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | xargs)"
 LOCAL_IP="$( (hostname -I 2>/dev/null || true) | awk '{print $1}' )"
 LOCAL_IP="${LOCAL_IP:-127.0.0.1}"
 
 echo ""
 echo "============================================"
-echo " SquadPanel installé et prêt !"
+echo " SquadPanel Core installé et prêt !"
 if [[ "$AGENT_ONLY" -eq 0 ]]; then
   echo " UI      : http://$LOCAL_IP:$PORT/ui/"
 fi
 echo " API     : http://$LOCAL_IP:$PORT/api/health"
 echo " Node    : $NODE_NAME"
-echo " Store   : $REPO_SLUG ($BRANCH)"
+echo " Plugins : $PLUGIN_COUNT installé(s) (Store : Plugins -> Store)"
 if [[ "$NO_AUTH" -eq 0 ]]; then
   echo " API Key : $API_KEY"
 fi

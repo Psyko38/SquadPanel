@@ -644,7 +644,27 @@
   function renderPluginsGrid(plugins) {
     const grid = document.getElementById("plugins-grid");
     if (!plugins.length) {
-      grid.innerHTML = `<div class="card" style="padding:18px;"><p class="muted" style="margin:0;">Aucun plugin détecté dans <code>plugins/</code>.</p></div>`;
+      grid.innerHTML = "";
+      const emptyCard = document.createElement("div");
+      emptyCard.className = "card card-pad";
+      emptyCard.style.display = "flex";
+      emptyCard.style.flexWrap = "wrap";
+      emptyCard.style.alignItems = "center";
+      emptyCard.style.justifyContent = "space-between";
+      emptyCard.style.gap = "12px";
+      emptyCard.innerHTML = `
+        <div>
+          <strong style="display:block;margin-bottom:4px;">Aucun plugin installé (Core minimal)</strong>
+          <p class="muted" style="margin:0;">Ouvrez le Store pour installer en 1 clic uniquement les fonctionnalités dont vous avez besoin.</p>
+        </div>
+      `;
+      const goStoreBtn = document.createElement("button");
+      goStoreBtn.type = "button";
+      goStoreBtn.className = "btn btn-primary";
+      goStoreBtn.innerHTML = `${icon("store", 14)}<span>Ouvrir le Store</span>`;
+      goStoreBtn.addEventListener("click", () => setPluginsTab("store"));
+      emptyCard.appendChild(goStoreBtn);
+      grid.appendChild(emptyCard);
       return;
     }
 
