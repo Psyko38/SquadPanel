@@ -1,0 +1,18 @@
+{
+  "id": "web-shell",
+  "name": "Shell Terminal",
+  "version": "1.0.0",
+  "description": "Véritable terminal Linux PTY exécuté avec l'utilisateur connecté, compatible TUI (htop, btop, vim, nano, tmux, mc…).",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "config": {
+    "shell": "",
+    "max_sessions": 4,
+    "idle_timeout_sec": 1800
+  },
+  "capabilities": ["routes", "collectors", "pages"]
+}

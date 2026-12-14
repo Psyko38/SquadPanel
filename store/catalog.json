@@ -1,0 +1,293 @@
+{
+  "format": "squadpanel-store-v1",
+  "repo": "Psyko38/SquadPanel",
+  "branch": "main",
+  "plugins": [
+    {
+      "id": "cron-timers",
+      "name": "Tâches Cron & Timers",
+      "version": "0.1.0",
+      "description": "Inspecte /etc/crontab, /etc/cron.d/* et les timers systemd sur chaque serveur.",
+      "author": "SquadPanel",
+      "category": "Système",
+      "icon": "clock",
+      "capabilities": [
+        "routes",
+        "pages"
+      ],
+      "path": "plugins/cron-timers",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/cron-timers"
+    },
+    {
+      "id": "disks-smart",
+      "name": "Disques & S.M.A.R.T.",
+      "version": "1.0.0",
+      "description": "Partitions montées, statistiques I/O (/proc/diskstats), RAID (/proc/mdstat) et santé S.M.A.R.T.",
+      "author": "SquadPanel",
+      "category": "Système",
+      "icon": "hard-drive",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages"
+      ],
+      "path": "plugins/disks-smart",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/disks-smart"
+    },
+    {
+      "id": "example-starter",
+      "name": "Example Starter Plugin",
+      "version": "0.1.0",
+      "description": "Plugin de démonstration full-stack (route API, collecteur, widget, page, badge et thème).",
+      "author": "SquadPanel",
+      "category": "Développement",
+      "icon": "zap",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages",
+        "theme"
+      ],
+      "path": "plugins/example-starter",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/example-starter"
+    },
+    {
+      "id": "file-explorer",
+      "name": "Explorateur de fichiers",
+      "version": "0.1.0",
+      "description": "Parcourt, prévisualise, édite, crée, renomme et supprime des fichiers sur le serveur local ou distant.",
+      "author": "SquadPanel",
+      "category": "Outils",
+      "icon": "folder",
+      "capabilities": [
+        "routes",
+        "pages"
+      ],
+      "path": "plugins/file-explorer",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/file-explorer"
+    },
+    {
+      "id": "firewall-security",
+      "name": "Pare-feu & Fail2ban",
+      "version": "1.0.0",
+      "description": "Vue des règles pare-feu (ufw / nftables / iptables) et des jails/IP bannies Fail2ban.",
+      "author": "SquadPanel",
+      "category": "Sécurité",
+      "icon": "flame",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages",
+        "badges"
+      ],
+      "path": "plugins/firewall-security",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/firewall-security"
+    },
+    {
+      "id": "journal-logs",
+      "name": "System Logs (Journal)",
+      "version": "0.1.0",
+      "description": "Consulte les journaux Linux (journalctl / syslog) sur le serveur local ou n'importe quel serveur distant.",
+      "author": "SquadPanel",
+      "category": "Système",
+      "icon": "file-text",
+      "capabilities": [
+        "routes",
+        "pages"
+      ],
+      "path": "plugins/journal-logs",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/journal-logs"
+    },
+    {
+      "id": "metrics-alerts",
+      "name": "Historique & Alertes",
+      "version": "1.0.0",
+      "description": "Historique SQLite des métriques CPU/RAM/Disque/Réseau avec courbes et règles d'alerte Webhook/Discord/ntfy.",
+      "author": "SquadPanel",
+      "category": "Supervision",
+      "icon": "bar-chart-2",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages",
+        "badges"
+      ],
+      "path": "plugins/metrics-alerts",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/metrics-alerts"
+    },
+    {
+      "id": "packages-updates",
+      "name": "Paquets & Mises à jour",
+      "version": "1.0.0",
+      "description": "Détecte les mises à jour système en attente (apt, dnf, pacman, apk) sur chaque serveur Linux.",
+      "author": "SquadPanel",
+      "category": "Système",
+      "icon": "package",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages",
+        "badges"
+      ],
+      "path": "plugins/packages-updates",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/packages-updates"
+    },
+    {
+      "id": "ports-network",
+      "name": "Ports & Connexions",
+      "version": "0.1.0",
+      "description": "Liste les ports TCP/UDP en écoute et les états de connexion depuis /proc/net (sans ss/netstat).",
+      "author": "SquadPanel",
+      "category": "Réseau",
+      "icon": "network",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages"
+      ],
+      "path": "plugins/ports-network",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/ports-network"
+    },
+    {
+      "id": "processes",
+      "name": "Process Explorer",
+      "version": "0.1.0",
+      "description": "Liste les processus Linux (/proc), tri par RAM ou PID, recherche et top processus multi-serveurs.",
+      "author": "SquadPanel",
+      "category": "Système",
+      "icon": "cpu",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages"
+      ],
+      "path": "plugins/processes",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/processes"
+    },
+    {
+      "id": "quick-notes",
+      "name": "Notes & Runbooks",
+      "version": "0.1.0",
+      "description": "Notes persistantes stockées par serveur (procédures, IPs, rappels de maintenance).",
+      "author": "SquadPanel",
+      "category": "Outils",
+      "icon": "sticky-note",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages"
+      ],
+      "path": "plugins/quick-notes",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/quick-notes"
+    },
+    {
+      "id": "script-runner",
+      "name": "Scripts & Actions Cluster",
+      "version": "1.0.0",
+      "description": "Bibliothèque de scripts favoris exécutables en 1 clic sur un serveur ou en parallèle sur tout le cluster.",
+      "author": "SquadPanel",
+      "category": "Outils",
+      "icon": "play",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages"
+      ],
+      "path": "plugins/script-runner",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/script-runner"
+    },
+    {
+      "id": "sensors-temp",
+      "name": "Températures & Capteurs",
+      "version": "0.1.0",
+      "description": "Lit les sondes thermiques Linux (/sys/class/thermal & hwmon) avec badge d'alerte sur chaque serveur.",
+      "author": "SquadPanel",
+      "category": "Système",
+      "icon": "thermometer",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets"
+      ],
+      "path": "plugins/sensors-temp",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/sensors-temp"
+    },
+    {
+      "id": "ssl-domains",
+      "name": "Reverse Proxy & SSL",
+      "version": "1.0.0",
+      "description": "Découvre les hôtes Nginx/Caddy/Apache et surveille l'expiration des certificats TLS/SSL.",
+      "author": "SquadPanel",
+      "category": "Réseau",
+      "icon": "lock",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages",
+        "badges"
+      ],
+      "path": "plugins/ssl-domains",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/ssl-domains"
+    },
+    {
+      "id": "systemd-services",
+      "name": "Systemd Services",
+      "version": "0.1.0",
+      "description": "Supervise les services systemd (actifs, en échec, inactifs) avec alertes sur les cartes serveurs.",
+      "author": "SquadPanel",
+      "category": "Système",
+      "icon": "activity",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages"
+      ],
+      "path": "plugins/systemd-services",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/systemd-services"
+    },
+    {
+      "id": "users-ssh",
+      "name": "Utilisateurs & SSH",
+      "version": "1.0.0",
+      "description": "Sessions actives (who), historique des connexions (last) et gestion des clés ~/.ssh/authorized_keys.",
+      "author": "SquadPanel",
+      "category": "Sécurité",
+      "icon": "users",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "widgets",
+        "pages"
+      ],
+      "path": "plugins/users-ssh",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/users-ssh"
+    },
+    {
+      "id": "web-shell",
+      "name": "Shell Terminal",
+      "version": "1.0.0",
+      "description": "Véritable terminal Linux PTY exécuté avec l'utilisateur connecté, compatible TUI (htop, btop, vim, nano, tmux, mc…).",
+      "author": "SquadPanel",
+      "category": "Outils",
+      "icon": "terminal",
+      "capabilities": [
+        "routes",
+        "collectors",
+        "pages"
+      ],
+      "path": "plugins/web-shell",
+      "url": "https://github.com/Psyko38/SquadPanel/tree/main/plugins/web-shell"
+    }
+  ]
+}

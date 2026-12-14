@@ -1,0 +1,19 @@
+{
+  "id": "metrics-alerts",
+  "name": "Historique & Alertes",
+  "version": "1.0.0",
+  "description": "Historique SQLite des métriques CPU/RAM/Disque/Réseau avec courbes et règles d'alerte Webhook/Discord/ntfy.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": ["routes", "collectors", "widgets", "pages", "badges"],
+  "config": {
+    "sample_interval_sec": 15,
+    "retention_days": 7,
+    "webhook_url": "",
+    "cooldown_sec": 300
+  }
+}

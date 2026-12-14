@@ -1,0 +1,16 @@
+{
+  "id": "users-ssh",
+  "name": "Utilisateurs & SSH",
+  "version": "1.0.0",
+  "description": "Sessions actives (who), historique des connexions (last) et gestion des clés ~/.ssh/authorized_keys.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": ["routes", "collectors", "widgets", "pages"],
+  "config": {
+    "allow_key_edit": true
+  }
+}

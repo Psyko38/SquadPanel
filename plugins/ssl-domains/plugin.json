@@ -1,0 +1,18 @@
+{
+  "id": "ssl-domains",
+  "name": "Reverse Proxy & SSL",
+  "version": "1.0.0",
+  "description": "Découvre les hôtes Nginx/Caddy/Apache et surveille l'expiration des certificats TLS/SSL.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": ["routes", "collectors", "widgets", "pages", "badges"],
+  "config": {
+    "warn_days": 30,
+    "danger_days": 14,
+    "timeout_sec": 3
+  }
+}

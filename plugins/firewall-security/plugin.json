@@ -1,0 +1,16 @@
+{
+  "id": "firewall-security",
+  "name": "Pare-feu & Fail2ban",
+  "version": "1.0.0",
+  "description": "Vue des règles pare-feu (ufw / nftables / iptables) et des jails/IP bannies Fail2ban.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": ["routes", "collectors", "widgets", "pages", "badges"],
+  "config": {
+    "allow_write_actions": false
+  }
+}

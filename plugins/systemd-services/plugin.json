@@ -1,0 +1,18 @@
+{
+  "id": "systemd-services",
+  "name": "Systemd Services",
+  "version": "0.1.0",
+  "description": "Supervise les services systemd (actifs, en échec, inactifs) avec alertes sur les cartes serveurs.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "collectors",
+    "widgets",
+    "pages"
+  ]
+}

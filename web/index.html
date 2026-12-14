@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr" data-accent="cobalt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>SquadPanel — Linux Multi-Server Core</title>
+  <script>
+    window.__SQUADPANEL_BOOT__ = __SQUADPANEL_BOOT__;
+    (function () {
+      const savedTheme = localStorage.getItem("squadpanel_theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = savedTheme ? savedTheme === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      const accent = localStorage.getItem("squadpanel_accent") || "cobalt";
+      document.documentElement.dataset.accent = accent;
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Floating Translucent Sidebar (STYLE_SYSTEM.md §8.1) -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+    <div class="sidebar-slot">
+      <aside class="sidebar surface-elevated" aria-label="Navigation principale">
+        <div class="sidebar-head">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">SP</div>
+            <span class="brand-name">SquadPanel</span>
+          </div>
+          <div class="sidebar-head-actions">
+            <button type="button" class="sidebar-icon-btn" id="btn-open-settings" title="Paramètres" aria-label="Paramètres"></button>
+            <button type="button" class="sidebar-icon-btn" id="btn-collapse-sidebar" title="Replier la barre latérale" aria-label="Replier la barre latérale"></button>
+          </div>
+        </div>
+
+        <div class="sidebar-search-wrap">
+          <button type="button" class="sidebar-search-btn surface-card-interactive" id="btn-open-palette">
+            <span class="sidebar-search-left">
+              <span id="search-pill-icon"></span>
+              <span>Rechercher…</span>
+            </span>
+            <kbd>⌘K</kbd>
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <nav class="nav-group" id="core-nav" aria-label="Navigation Core">
+            <div class="nav-label">Core</div>
+            <button type="button" class="nav-item active" data-page="overview">
+              <span data-nav-icon="layout-dashboard"></span>
+              <span>Vue d'ensemble</span>
+            </button>
+            <button type="button" class="nav-item" data-page="nodes">
+              <span data-nav-icon="server"></span>
+              <span>Serveurs</span>
+              <span class="nav-pill" id="nav-nodes-count">1</span>
+            </button>
+            <button type="button" class="nav-item" data-page="plugins">
+              <span data-nav-icon="puzzle"></span>
+              <span>Plugins</span>
+              <span class="nav-pill" id="nav-plugins-count">0</span>
+            </button>
+          </nav>
+
+          <nav class="nav-group" id="plugin-nav" aria-label="Navigation Plugins" hidden>
+            <div class="nav-label">Plugins</div>
+            <div id="plugin-nav-items"></div>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="root-badges">
+            <span class="root-chip" id="chip-ui-root">/ui</span>
+            <span class="root-chip" id="chip-api-root">/api</span>
+          </div>
+          <button type="button" class="sidebar-icon-btn" id="btn-auth-key" title="Clé API" aria-label="Clé API"></button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Main Scrollable Canvas + Floating Topbar Pills -->
+    <div class="main-column">
+      <header class="topbar-floating">
+        <div class="floating-pill floating-pill-left surface-elevated">
+          <button type="button" class="pill-icon-btn" id="btn-expand-sidebar" title="Afficher la barre latérale" aria-label="Afficher la barre latérale" hidden></button>
+          <div class="topbar-title-wrap">
+            <h1 class="page-title" id="page-title">Vue d'ensemble</h1>
+            <span class="live-badge" id="live-status">
+              <span class="dot"></span>
+              <span id="live-status-text">Connexion…</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="floating-pill surface-elevated">
+          <div id="active-node-dropdown-slot"></div>
+          <span class="pill-sep" aria-hidden="true"></span>
+          <button type="button" id="btn-add-node-top" class="btn btn-primary"></button>
+          <button type="button" id="btn-refresh" class="pill-icon-btn" title="Rafraîchir" aria-label="Rafraîchir"></button>
+        </div>
+      </header>
+
+      <main class="content-scroll" id="main-content">
+        <div class="content-inner">
+          <!-- Page: Overview -->
+          <section id="page-overview" class="page-view">
+            <div class="kpi-strip" id="kpi-strip"></div>
+
+            <div class="section-head">
+              <h2>Serveurs du cluster</h2>
+              <span class="muted" id="cluster-updated-at"></span>
+            </div>
+            <div class="servers-grid" id="servers-grid"></div>
+
+            <div id="plugin-widgets-wrap" hidden>
+              <div class="section-head">
+                <h2>Widgets Plugins</h2>
+              </div>
+              <div class="widgets-grid" id="plugin-widgets-grid"></div>
+            </div>
+          </section>
+
+          <!-- Page: Nodes -->
+          <section id="page-nodes" class="page-view" hidden>
+            <div class="section-head">
+              <h2>Gestion des serveurs</h2>
+              <div class="section-actions">
+                <button type="button" id="btn-pair-node" class="btn"></button>
+                <button type="button" id="btn-add-node-page" class="btn btn-primary"></button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr id="nodes-table-head">
+                      <th data-sort-key="status">Statut</th>
+                      <th data-sort-key="name">Nom</th>
+                      <th data-sort-key="url">URL / API</th>
+                      <th data-sort-key="arch">Arch</th>
+                      <th data-sort-key="latency">Latence</th>
+                      <th data-sort-key="tags">Tags</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nodes-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Page: Plugins & Store -->
+          <section id="page-plugins" class="page-view" hidden>
+            <div class="section-head">
+              <div class="sp-tabs" role="tablist" aria-label="Vue Plugins">
+                <button type="button" class="sp-tab is-active" id="tab-plugins-installed" role="tab" aria-selected="true"></button>
+                <button type="button" class="sp-tab" id="tab-plugins-store" role="tab" aria-selected="false"></button>
+              </div>
+              <div class="section-actions">
+                <button type="button" id="btn-install-plugin" class="btn btn-primary"></button>
+                <button type="button" id="btn-export-plugins-profile" class="btn"></button>
+                <button type="button" id="btn-import-plugins-profile" class="btn"></button>
+                <button type="button" id="btn-reload-plugins" class="btn"></button>
+              </div>
+            </div>
+
+            <div id="plugins-installed-view">
+              <div class="plugins-grid" id="plugins-grid"></div>
+            </div>
+
+            <div id="plugins-store-view" hidden>
+              <div class="card card-pad store-toolbar">
+                <div class="store-toolbar-top">
+                  <div class="store-search-wrap">
+                    <span id="store-search-icon"></span>
+                    <input type="search" id="store-search" placeholder="Rechercher un plugin dans le Store…">
+                  </div>
+                  <div class="section-actions">
+                    <span class="badge" id="store-source-meta">GitHub</span>
+                    <button type="button" id="btn-store-settings" class="btn btn-sm"></button>
+                    <button type="button" id="btn-store-refresh" class="btn btn-sm"></button>
+                  </div>
+                </div>
+                <div class="store-cats" id="store-categories"></div>
+              </div>
+              <div class="plugins-grid" id="store-grid"></div>
+            </div>
+          </section>
+
+          <!-- Dynamic Plugin Pages Container -->
+          <section id="page-plugin-host" class="page-view" hidden></section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-over Right Drawer for Server Inspection (STYLE_SYSTEM.md §8.3) -->
+  <aside id="node-inspector-drawer" class="sp-drawer surface-elevated animate-slide-in-right" aria-label="Inspecteur de serveur" hidden></aside>
+
+  <script src="ui.js"></script>
+  <script src="sdk.js"></script>
+  <script src="kit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

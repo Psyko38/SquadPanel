@@ -1,0 +1,21 @@
+{
+  "id": "file-explorer",
+  "name": "Explorateur de fichiers",
+  "version": "0.1.0",
+  "description": "Parcourt, prévisualise, édite, crée, renomme et supprime des fichiers sur le serveur local ou distant.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "pages"
+  ],
+  "config": {
+    "root": "/",
+    "allow_write": true,
+    "max_preview_bytes": 262144
+  }
+}

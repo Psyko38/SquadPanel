@@ -1,0 +1,16 @@
+{
+  "id": "cron-timers",
+  "name": "Tâches Cron & Timers",
+  "version": "0.1.0",
+  "description": "Inspecte /etc/crontab, /etc/cron.d/* et les timers systemd sur chaque serveur.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "pages"
+  ]
+}

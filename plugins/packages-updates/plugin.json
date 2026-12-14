@@ -1,0 +1,17 @@
+{
+  "id": "packages-updates",
+  "name": "Paquets & Mises à jour",
+  "version": "1.0.0",
+  "description": "Détecte les mises à jour système en attente (apt, dnf, pacman, apk) sur chaque serveur Linux.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": ["routes", "collectors", "widgets", "pages", "badges"],
+  "config": {
+    "cache_ttl_sec": 180,
+    "allow_upgrade": false
+  }
+}

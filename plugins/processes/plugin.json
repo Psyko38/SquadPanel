@@ -1,0 +1,18 @@
+{
+  "id": "processes",
+  "name": "Process Explorer",
+  "version": "0.1.0",
+  "description": "Liste les processus Linux (/proc), tri par RAM ou PID, recherche et top processus multi-serveurs.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "collectors",
+    "widgets",
+    "pages"
+  ]
+}

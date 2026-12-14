@@ -1,0 +1,17 @@
+{
+  "id": "sensors-temp",
+  "name": "Températures & Capteurs",
+  "version": "0.1.0",
+  "description": "Lit les sondes thermiques Linux (/sys/class/thermal & hwmon) avec badge d'alerte sur chaque serveur.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "collectors",
+    "widgets"
+  ]
+}

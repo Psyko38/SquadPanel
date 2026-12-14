@@ -1,0 +1,19 @@
+{
+  "id": "example-starter",
+  "name": "Example Starter Plugin",
+  "version": "0.1.0",
+  "description": "Plugin de démonstration full-stack (route API, collecteur, widget, page, badge et thème).",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "collectors",
+    "widgets",
+    "pages",
+    "theme"
+  ]
+}

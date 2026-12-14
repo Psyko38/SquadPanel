@@ -1,0 +1,18 @@
+{
+  "id": "ports-network",
+  "name": "Ports & Connexions",
+  "version": "0.1.0",
+  "description": "Liste les ports TCP/UDP en écoute et les états de connexion depuis /proc/net (sans ss/netstat).",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "collectors",
+    "widgets",
+    "pages"
+  ]
+}

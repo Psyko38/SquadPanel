@@ -1,0 +1,16 @@
+{
+  "id": "journal-logs",
+  "name": "System Logs (Journal)",
+  "version": "0.1.0",
+  "description": "Consulte les journaux Linux (journalctl / syslog) sur le serveur local ou n'importe quel serveur distant.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "pages"
+  ]
+}

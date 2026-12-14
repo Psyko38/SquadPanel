@@ -1,0 +1,17 @@
+{
+  "id": "script-runner",
+  "name": "Scripts & Actions Cluster",
+  "version": "1.0.0",
+  "description": "Bibliothèque de scripts favoris exécutables en 1 clic sur un serveur ou en parallèle sur tout le cluster.",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": ["routes", "collectors", "widgets", "pages"],
+  "config": {
+    "timeout_sec": 30,
+    "shell": "/bin/sh"
+  }
+}

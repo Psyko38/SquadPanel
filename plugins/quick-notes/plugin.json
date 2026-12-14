@@ -1,0 +1,18 @@
+{
+  "id": "quick-notes",
+  "name": "Notes & Runbooks",
+  "version": "0.1.0",
+  "description": "Notes persistantes stockées par serveur (procédures, IPs, rappels de maintenance).",
+  "author": "SquadPanel",
+  "enabled": true,
+  "backend": "backend.py",
+  "frontend": {
+    "script": "frontend.js"
+  },
+  "capabilities": [
+    "routes",
+    "collectors",
+    "widgets",
+    "pages"
+  ]
+}

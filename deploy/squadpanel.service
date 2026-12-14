@@ -1,0 +1,18 @@
+[Unit]
+Description=SquadPanel Core — Native Linux Server Dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/SquadPanel
+ExecStart=/usr/bin/python3 /opt/SquadPanel/squadpanel.py
+Restart=on-failure
+RestartSec=3
+
+# Hardening (read-only access to /proc and /sys works out of the box)
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+# SquadPanel local runtime & secrets (NEVER commit!)
+config.json
+data/
+*.db
+*.db-journal
+*.db-wal
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
