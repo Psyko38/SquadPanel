@@ -15,17 +15,23 @@ Un seul processus écoute sur un seul port (par défaut `:8080`) et expose deux 
 
 Chaque serveur Linux fait tourner le même **SquadPanel Core**. Depuis l'interface `/ui/` de n'importe quel serveur, vous pouvez ajouter d'autres serveurs (URL + clé API Bearer) : le Core agrège en parallèle leurs `/api/snapshot` via `/api/cluster/overview` et proxifie les requêtes `/api/nodes/<id>/proxy/...` (y compris vers les plugins installés sur les serveurs distants).
 
-## Installation en 1 commande (natif Linux, sans Docker)
+## Installation tout-en-un en 1 commande (natif Linux, sans Docker)
+
+`install.sh` installe automatiquement les prérequis (`python3`, `git`, `curl`, `ca-certificates` via `apt` / `dnf` / `pacman` / `apk` / `zypper`), clone le dépôt `Psyko38/SquadPanel`, configure le Store GitHub + la clé API et active le service `systemd` :
 
 ```bash
-# Installation complète (service systemd auto, 32-bit & 64-bit)
-sudo bash install.sh
+# Installation complète sur un nouveau serveur Linux (dépôt privé via PAT GitHub)
+sudo bash install.sh --github-token ghp_VOTRE_TOKEN
 
-# Ou sans root (service systemd utilisateur dans ~/.local/share/squadpanel)
-bash install.sh --user
+# Ou en 1 ligne directement depuis GitHub (avec votre PAT)
+curl -fsSL -H "Authorization: Bearer ghp_VOTRE_TOKEN" \
+  https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | sudo bash -s -- --github-token ghp_VOTRE_TOKEN
 
-# Mode agent léger (API uniquement) + appairage 1-clic vers un dashboard maître
-sudo bash install.sh --agent-only --join http://<master-ip>:8080 --token <pair_token>
+# Installation utilisateur sans root (~/.local/share/squadpanel + systemd --user)
+bash install.sh --user --github-token ghp_VOTRE_TOKEN
+
+# Mode agent léger (API uniquement) + appairage 1-clic vers le dashboard maître
+sudo bash install.sh --agent-only --github-token ghp_VOTRE_TOKEN --join http://<master-ip>:8080 --token <pair_token>
 
 # Désinstallation propre
 sudo bash uninstall.sh
