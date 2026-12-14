@@ -17,24 +17,21 @@ Chaque serveur Linux fait tourner le même **SquadPanel Core**. Depuis l'interfa
 
 ## Installation tout-en-un en 1 commande (natif Linux, sans Docker)
 
-`install.sh` installe automatiquement les prérequis (`python3`, `git`, `curl`, `ca-certificates` via `apt` / `dnf` / `pacman` / `apk` / `zypper`), clone le dépôt `Psyko38/SquadPanel`, configure le Store GitHub + la clé API et active le service `systemd` :
+`install.sh` installe automatiquement les prérequis (`python3`, `git`, `curl`, `ca-certificates` via `apt` / `dnf` / `pacman` / `apk` / `zypper`), clone le dépôt public `Psyko38/SquadPanel`, configure le Store GitHub + la clé API et active le service `systemd` :
 
 ```bash
-# Installation complète sur un nouveau serveur Linux (dépôt privé via PAT GitHub)
-sudo bash install.sh --github-token ghp_VOTRE_TOKEN
-
-# Ou en 1 ligne directement depuis GitHub (avec votre PAT)
-curl -fsSL -H "Authorization: Bearer ghp_VOTRE_TOKEN" \
-  https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | sudo bash -s -- --github-token ghp_VOTRE_TOKEN
+# Installation complète en 1 ligne (aucun token requis)
+curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | sudo bash
 
 # Installation utilisateur sans root (~/.local/share/squadpanel + systemd --user)
-bash install.sh --user --github-token ghp_VOTRE_TOKEN
+curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | bash -s -- --user
 
 # Mode agent léger (API uniquement) + appairage 1-clic vers le dashboard maître
-sudo bash install.sh --agent-only --github-token ghp_VOTRE_TOKEN --join http://<master-ip>:8080 --token <pair_token>
+curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | sudo bash -s -- \
+  --agent-only --join http://<master-ip>:8080 --token <pair_token>
 
 # Désinstallation propre
-sudo bash uninstall.sh
+sudo bash /opt/squadpanel/uninstall.sh
 ```
 
 ## Démarrage manuel

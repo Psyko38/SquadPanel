@@ -178,8 +178,8 @@ EOF
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Auto-detect gh CLI token if available and no explicit token was given
-if [[ -z "$GITHUB_TOKEN" && "$USE_SSH" -eq 0 ]] && command -v gh >/dev/null 2>&1; then
+# Auto-detect gh CLI token only if user passed a custom non-default repo or SSH isn't used
+if [[ -z "$GITHUB_TOKEN" && "$USE_SSH" -eq 0 && "$REPO_SLUG" != "Psyko38/SquadPanel" ]] && command -v gh >/dev/null 2>&1; then
   GH_TOK="$(gh auth token 2>/dev/null || true)"
   [[ -n "$GH_TOK" ]] && GITHUB_TOKEN="$GH_TOK"
 fi

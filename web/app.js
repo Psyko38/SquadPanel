@@ -812,8 +812,8 @@
         <input type="url" name="url" required placeholder="https://github.com/user/squadpanel-plugin ou https://.../plugin.zip">
       </label>
       <label class="field">
-        <span>Token GitHub (optionnel — utilise le token du Store ou <code>gh</code> par défaut)</span>
-        <input type="password" name="token" placeholder="ghp_... (laisser vide si déjà configuré)">
+        <span>Token GitHub (optionnel — uniquement si vous installez depuis un dépôt privé)</span>
+        <input type="password" name="token" placeholder="Laisser vide pour un dépôt public">
       </label>
       <p class="form-error" data-err hidden></p>
     `;
@@ -1125,8 +1125,8 @@
       form.className = "sp-modal-body";
       form.innerHTML = `
         <p class="sp-muted-text">
-          Configurez le dépôt GitHub source du Store (public ou privé). Authentification actuelle : <strong>${esc(
-            s.auth_source === "config" ? "Token config.json" : s.auth_source === "env/gh" ? "CLI gh / env actif" : "Aucune (public uniquement)"
+          Configurez le dépôt GitHub source du Store. Le dépôt officiel <code>Psyko38/SquadPanel</code> est public (aucun token requis). Mode actuel : <strong>${esc(
+            s.auth_source === "config" ? "Token config.json" : s.auth_source === "env/gh" ? "Public + auth locale disponible" : "Public (sans token)"
           )}</strong>.
         </p>
         <label class="field">
@@ -1138,8 +1138,8 @@
           <input type="text" name="branch" required value="${esc(s.branch)}" placeholder="main">
         </label>
         <label class="field">
-          <span>Token GitHub (PAT avec portée <code>repo</code> — requis sur un serveur sans <code>gh</code>)</span>
-          <input type="password" name="token" placeholder="${s.has_token ? "•••••••• (laisser vide pour conserver)" : "ghp_..."}">
+          <span>Token GitHub (optionnel — uniquement pour un dépôt Store privé)</span>
+          <input type="password" name="token" placeholder="${s.has_token ? "•••••••• (laisser vide pour conserver)" : "Optionnel (laisser vide en public)"}">
         </label>
         <p class="form-error" data-err hidden></p>
       `;

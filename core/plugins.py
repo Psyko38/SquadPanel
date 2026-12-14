@@ -566,7 +566,7 @@ class PluginManager:
         return url, "", is_gh
 
     def fetch_store_catalog(self, *, refresh: bool = False, timeout: float = 10.0) -> dict[str, Any]:
-        """Fetch plugin catalog from configured GitHub repo (private or public), with local fallback."""
+        """Fetch plugin catalog from configured GitHub repo (public CDN first, private API fallback, then local)."""
         settings = self.get_store_settings()
         repo = settings["repo"].strip().strip("/")
         branch = settings["branch"].strip() or "main"
@@ -581,21 +581,38 @@ class PluginManager:
             source = self._store_cache[1]["source"]
             warning = self._store_cache[1]["warning"]
         else:
-            token = self._resolve_github_token()
+            explicit_tok = str(getattr(self.core_config, "plugin_store_token", "") or "").strip()
             if "/" in repo:
-                api_url = f"https://api.github.com/repos/{repo}/contents/store/catalog.json?ref={urllib.parse.quote(branch)}"
-                headers = {
-                    "User-Agent": "SquadPanel-Store/1.0",
-                    "Accept": "application/vnd.github.raw+json",
-                }
-                if token:
-                    headers["Authorization"] = f"Bearer {token}"
-                req = urllib.request.Request(api_url, headers=headers)
-                try:
-                    with self._build_opener(api_url).open(req, timeout=timeout) as resp:
-                        raw_catalog = json.loads(resp.read().decode("utf-8"))
-                except Exception as exc:
-                    warning = f"GitHub inaccessible ({exc}); catalogue local utilisé."
+                last_err: Exception | None = None
+                # 1. Public raw CDN first when no explicit PAT is forced (fast, no 60 req/h API limit)
+                if not explicit_tok:
+                    raw_url = f"https://raw.githubusercontent.com/{repo}/{urllib.parse.quote(branch)}/store/catalog.json"
+                    req = urllib.request.Request(raw_url, headers={"User-Agent": "SquadPanel-Store/1.0"})
+                    try:
+                        with self._build_opener(raw_url).open(req, timeout=timeout) as resp:
+                            raw_catalog = json.loads(resp.read().decode("utf-8"))
+                    except Exception as exc:
+                        last_err = exc
+
+                # 2. GitHub Contents API with token (supports custom private repos or raw fallback)
+                if raw_catalog is None:
+                    token = self._resolve_github_token()
+                    api_url = f"https://api.github.com/repos/{repo}/contents/store/catalog.json?ref={urllib.parse.quote(branch)}"
+                    headers = {
+                        "User-Agent": "SquadPanel-Store/1.0",
+                        "Accept": "application/vnd.github.raw+json",
+                    }
+                    if token:
+                        headers["Authorization"] = f"Bearer {token}"
+                    req = urllib.request.Request(api_url, headers=headers)
+                    try:
+                        with self._build_opener(api_url).open(req, timeout=timeout) as resp:
+                            raw_catalog = json.loads(resp.read().decode("utf-8"))
+                    except Exception as exc:
+                        last_err = exc
+
+                if raw_catalog is None and last_err is not None:
+                    warning = f"GitHub inaccessible ({last_err}); catalogue local utilisé."
             else:
                 warning = "Dépôt Store invalide; catalogue local utilisé."
 
@@ -704,17 +721,17 @@ class PluginManager:
         self, raw_url: str, *, force: bool = True, timeout: float = 20.0, token: str = ""
     ) -> dict[str, Any]:
         """Download, validate, and install a SquadPanel plugin from a .zip, .tar.gz, or GitHub URL (public or private)."""
-        gh_token = self._resolve_github_token(token)
-        archive_url, subdir, is_gh = self._resolve_download_url(raw_url, has_token=bool(gh_token))
-        headers = {"User-Agent": "SquadPanel-PluginInstaller/1.0"}
-        if is_gh and gh_token:
-            headers["Authorization"] = f"Bearer {gh_token}"
-            if "api.github.com" in archive_url:
-                headers["Accept"] = "application/vnd.github+json"
+        explicit_tok = (token or str(getattr(self.core_config, "plugin_store_token", "") or "")).strip()
 
-        req = urllib.request.Request(archive_url, headers=headers)
-        opener = self._build_opener(archive_url)
-        try:
+        def _download(use_token: str) -> tuple[bytes, str]:
+            archive_url, subdir, is_gh = self._resolve_download_url(raw_url, has_token=bool(use_token))
+            headers = {"User-Agent": "SquadPanel-PluginInstaller/1.0"}
+            if is_gh and use_token:
+                headers["Authorization"] = f"Bearer {use_token}"
+                if "api.github.com" in archive_url:
+                    headers["Accept"] = "application/vnd.github+json"
+            req = urllib.request.Request(archive_url, headers=headers)
+            opener = self._build_opener(archive_url)
             with opener.open(req, timeout=timeout) as resp:
                 chunks: list[bytes] = []
                 total = 0
@@ -726,9 +743,20 @@ class PluginManager:
                     if total > MAX_PLUGIN_ARCHIVE_BYTES:
                         raise ValueError("Plugin archive exceeds 15 MiB limit")
                     chunks.append(chunk)
-                raw_bytes = b"".join(chunks)
+                return b"".join(chunks), subdir
+
+        try:
+            raw_bytes, subdir = _download(explicit_tok)
         except urllib.error.HTTPError as e:
-            raise ValueError(f"Download failed (HTTP {e.code}): {archive_url}") from e
+            # If public download got 404/401/403 (private repo), retry once with env/gh token
+            fallback_tok = "" if explicit_tok else self._resolve_github_token()
+            if e.code in (401, 403, 404) and fallback_tok:
+                try:
+                    raw_bytes, subdir = _download(fallback_tok)
+                except (urllib.error.HTTPError, urllib.error.URLError) as e2:
+                    raise ValueError(f"Download failed ({e2}): {raw_url}") from e2
+            else:
+                raise ValueError(f"Download failed (HTTP {e.code}): {raw_url}") from e
         except urllib.error.URLError as e:
             raise ValueError(f"Download failed: {e.reason}") from e
 

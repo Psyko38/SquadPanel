@@ -363,6 +363,9 @@ class SquadPanelRequestHandler(BaseHTTPRequestHandler):
             scheme = "https" if (cfg.tls_cert and cfg.tls_key) else "http"
             host_hdr = self.headers.get("Host", f"127.0.0.1:{cfg.port}")
             master_url = f"{scheme}://{host_hdr}"
+            repo = (cfg.plugin_store_repo or "Psyko38/SquadPanel").strip("/")
+            branch = (cfg.plugin_store_branch or "main").strip()
+            raw_install = f"https://raw.githubusercontent.com/{repo}/{branch}/install.sh"
             self._send_json(
                 HTTPStatus.OK,
                 {
@@ -370,7 +373,7 @@ class SquadPanelRequestHandler(BaseHTTPRequestHandler):
                     "expires_in": ttl,
                     "master_url": master_url,
                     "join_cmd": f"python3 squadpanel.py --agent-only --join {master_url} --token {token}",
-                    "install_cmd": f"bash install.sh --agent-only --join {master_url} --token {token}",
+                    "install_cmd": f"curl -fsSL {raw_install} | sudo bash -s -- --agent-only --join {master_url} --token {token}",
                 },
             )
             return
