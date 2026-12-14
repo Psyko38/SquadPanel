@@ -34,6 +34,11 @@ curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh 
 curl -fsSL https://raw.githubusercontent.com/Psyko38/SquadPanel/main/install.sh | sudo bash -s -- \
   --agent-only --join http://<master-ip>:8080 --token <pair_token>
 
+# Mise à jour manuelle du Core (sans toucher aux plugins ni à config.json)
+sudo bash /opt/squadpanel/install.sh --update
+# (Un timer systemd `squadpanel-update.timer` vérifie automatiquement toutes les 6h ;
+#  passez `--no-auto-update` ou `--update-interval 1d` à l'installation pour personnaliser.)
+
 # Désinstallation propre
 sudo bash /opt/squadpanel/uninstall.sh
 ```

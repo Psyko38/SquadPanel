@@ -28,12 +28,18 @@ fi
 
 if command -v systemctl >/dev/null 2>&1; then
   if [[ "$USER_MODE" -eq 1 ]]; then
+    systemctl --user disable --now squadpanel-update.timer 2>/dev/null || true
     systemctl --user disable --now squadpanel.service 2>/dev/null || true
-    rm -f "$HOME/.config/systemd/user/squadpanel.service"
+    rm -f "$HOME/.config/systemd/user/squadpanel.service" \
+          "$HOME/.config/systemd/user/squadpanel-update.service" \
+          "$HOME/.config/systemd/user/squadpanel-update.timer"
     systemctl --user daemon-reload 2>/dev/null || true
   else
+    systemctl disable --now squadpanel-update.timer 2>/dev/null || true
     systemctl disable --now squadpanel.service 2>/dev/null || true
-    rm -f /etc/systemd/system/squadpanel.service
+    rm -f /etc/systemd/system/squadpanel.service \
+          /etc/systemd/system/squadpanel-update.service \
+          /etc/systemd/system/squadpanel-update.timer
     systemctl daemon-reload 2>/dev/null || true
   fi
 fi
@@ -43,7 +49,7 @@ if [[ -d "$INSTALL_DIR" ]]; then
     rm -rf "$INSTALL_DIR"
     echo "[SquadPanel] Removed $INSTALL_DIR (including config & data)."
   else
-    rm -rf "$INSTALL_DIR/core" "$INSTALL_DIR/web" "$INSTALL_DIR/plugins" "$INSTALL_DIR/deploy" "$INSTALL_DIR/squadpanel.py"
+    rm -rf "$INSTALL_DIR/core" "$INSTALL_DIR/web" "$INSTALL_DIR/plugins" "$INSTALL_DIR/store" "$INSTALL_DIR/deploy" "$INSTALL_DIR/squadpanel.py" "$INSTALL_DIR/install.sh" "$INSTALL_DIR/.version"
     echo "[SquadPanel] Removed application files in $INSTALL_DIR (kept data/ and config.json; pass --purge-data to delete all)."
   fi
 else
